@@ -246,4 +246,14 @@
     <string name="preference_category_miscellaneous">تنظیمات متفرقه</string>
     <string name="controller_button_select">انتخاب</string>
     <string name="preference_experimental_title">چیز های تستی</string>
+    <string name="zp_brand_subtitle">ماینکرفت جاوا  •  اندروید</string>
+    <string name="zp_hero_title">دنیای بعدی تو از اینجا شروع می‌شود</string>
+    <string name="zp_hero_caption">لانچر Minecraft Java با تجربه‌ای ویژه برای موبایل</string>
+    <string name="zp_openjdk_badge">نسخه OpenJDK</string>
+    <string name="zp_quick_access">دسترسی سریع</string>
+    <string name="zp_tools_title">ابزارها و شخصی‌سازی</string>
+    <string name="zp_tools_caption">تنظیماتت را مطابق سلیقه‌ات بچین.</string>
+    <string name="zp_project">پروژه</string>
+    <string name="zp_community">انجمن</string>
+    <string name="zp_runtime_note">OPENJDK  •  LWJGL  •  MINECRAFT JAVA</string>
 </resources>

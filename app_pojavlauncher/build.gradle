@@ -7,7 +7,7 @@ static def getDate() { return new Date().format('yyyyMMdd') }
 def getVersionName = {
     // Get the last version tag, as well as the short head of the last commit
     String TAG = ""
-    String semVer = "1.1.7"
+    String semVer = "3.0.0"
     // Used by the fallback for github actions
     String TAG_PART_COMMIT = ""
     String TAG_STRING
@@ -41,7 +41,7 @@ def getVersionName = {
             return ("LOCAL-" + "${getDate()}")
         }else {
             // Used by github actions
-            TAG_STRING =  'amethyst-legacy-' + "${getDate()}" + "-" + TAG_PART_COMMIT.toString().trim()
+            TAG_STRING =  'zentrixpad-' + "${getDate()}" + "-" + TAG_PART_COMMIT.toString().trim()
         }
 
     }
@@ -100,7 +100,7 @@ android {
     }
 
     defaultConfig {
-        applicationId "org.angelauramc.amethyst"
+        applicationId "co.glide.zentrixpad"
         minSdkVersion 21
         targetSdkVersion 34
         versionCode 10000000
@@ -117,16 +117,16 @@ android {
 
     buildTypes {
         debug {
-            applicationIdSuffix '.debug'
             minifyEnabled false
             shrinkResources false
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
             signingConfig signingConfigs.customDebug
-            resValue "string", "app_name", "Amethyst (Debug)"
-            resValue "string", "app_short_name", "Amethyst (Debug)"
-            resValue 'string', 'application_package', 'org.angelauramc.amethyst.debug'
-            resValue 'string', 'storageProviderAuthorities', 'org.angelauramc.amethyst.scoped.gamefolder.debug'
-            resValue 'string', 'shareProviderAuthority', 'org.angelauramc.amethyst.scoped.controlfolder.debug'
+            resValue "string", "app_name", "ZentrixPad"
+            resValue "string", "app_short_name", "ZentrixPad"
+            resValue 'string', 'application_package', 'co.glide.zentrixpad'
+            resValue 'string', 'storageProviderAuthorities', 'co.glide.zentrixpad.scoped.gamefolder'
+            resValue 'string', 'shareProviderAuthority', 'co.glide.zentrixpad.scoped.controlfolder'
+            resValue 'string', 'shareProviderAuthority', 'co.glide.zentrixpad.scoped.controlfolder'
         }
         proguard {
             initWith debug
@@ -146,10 +146,10 @@ android {
             // defaultConfig already set
             // multiDexEnabled = true
             // debuggable = true
-            resValue "string", "app_name", "Amethyst"
-            resValue "string", "app_short_name", "Amethyst"
-            resValue 'string', 'storageProviderAuthorities', 'org.angelauramc.amethyst.scoped.gamefolder'
-            resValue 'string', 'application_package', 'org.angelauramc.amethyst'
+            resValue "string", "app_name", "ZentrixPad"
+            resValue "string", "app_short_name", "ZentrixPad"
+            resValue 'string', 'storageProviderAuthorities', 'co.glide.zentrixpad.scoped.gamefolder'
+            resValue 'string', 'application_package', 'co.glide.zentrixpad'
         }
         gplay {
             initWith release
