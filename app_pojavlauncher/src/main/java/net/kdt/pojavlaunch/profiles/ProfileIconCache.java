@@ -82,7 +82,7 @@ public class ProfileIconCache {
 
     private static int getStaticIconResource(String icon) {
         switch (icon) {
-            case "default": return R.mipmap.zentrixpad_logo;
+            case "default": return R.drawable.ic_zentrixpad_grass;
             case "fabric": return R.drawable.ic_fabric;
             case "quilt": return R.drawable.ic_quilt;
             default: return -1;
