@@ -3,9 +3,12 @@ on:
   push:
     branches:
       - v3_openjdk
+      - feature/zentrixpad-android-offline-ci-branding
+  tags:
+      - 'android-v*'
   workflow_dispatch:
 permissions:
-  contents: read
+  contents: write
 jobs:
   build:
     name: Build installable Android APK
@@ -52,7 +55,17 @@ jobs:
       - name: Upload installable APK
         uses: actions/upload-artifact@v4
         with:
-          name: ZentrixPad-Android-APK
+          name: ZentrixPad-Android-${{ github.run_number }}
           path: out/*
           if-no-files-found: error
           retention-days: 30
+
+      - name: Publish tagged Android release
+        if: startsWith(github.ref, 'refs/tags/android-v')
+        uses: softprops/action-gh-release@v2
+        with:
+          name: ZentrixPad Android ${{ github.ref_name }}
+          generate_release_notes: true
+          files: |
+            out/ZentrixPad-Android.apk
+            out/ZentrixPad-Android.apk.sha256
