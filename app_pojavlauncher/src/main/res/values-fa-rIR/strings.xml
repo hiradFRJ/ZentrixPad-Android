@@ -179,7 +179,7 @@
     <string name="arc_capes_title">شنل های Cosmetica</string>
     <string name="arc_capes_desc">شنل های Cosmetica (قبلاً Arc) را فعال می کند. برای اطلاعات بیشتر لطفاً به https://cosmetica.cc مراجعه کنید. به OptiFine نیاز دارد.</string>
     <string name="notif_channel_name">عمومی</string>
-    <string name="lazy_service_default_title">سرویس پیش‌زمینه Amethyst</string>
+    <string name="lazy_service_default_title">سرویس پیش‌زمینه ZentrixPad</string>
     <string name="mcl_setting_veroption_installed">نصب شد</string>
     <string name="use_global_default">(از پیش‌فرض استفاده کنید)</string>
     <string name="progresslayout_tasks_in_progress">%d وظیفه در حال انجام</string>
@@ -256,4 +256,10 @@
     <string name="zp_project">پروژه</string>
     <string name="zp_community">انجمن</string>
     <string name="zp_runtime_note">OPENJDK  •  LWJGL  •  MINECRAFT JAVA</string>
+    <string name="auth_select_title">نوع حساب را انتخاب کنید</string>
+    <string name="auth_select_subtitle">با Microsoft وارد شوید یا یک پروفایل محلی مستقل بسازید.</string>
+    <string name="auth_microsoft_account">حساب Microsoft</string>
+    <string name="auth_microsoft_description">ورود با حساب Microsoft و دسترسی به نشست رسمی Minecraft.</string>
+    <string name="auth_local_account">حساب محلی</string>
+    <string name="auth_local_description">ساخت پروفایل آفلاین بدون نیاز به ورود Microsoft.</string>
 </resources>
