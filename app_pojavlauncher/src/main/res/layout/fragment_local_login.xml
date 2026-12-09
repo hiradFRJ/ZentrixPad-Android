@@ -39,7 +39,7 @@
 
         android:layout_marginTop="@dimen/_60sdp"
         android:imeOptions="flagNoExtractUi"
-        android:inputType="textEmailAddress"
+        android:inputType="textPersonName"
         android:textSize="@dimen/_16ssp"
 
         app:layout_constraintEnd_toEndOf="@+id/login_menu"
