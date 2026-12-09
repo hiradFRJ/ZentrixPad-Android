@@ -456,6 +456,12 @@
     <string name="mg_renderer_title_computeShaderext">Advertise Experimental Compute Shader extension</string>
     <string name="mg_renderer_summary_computeShaderext">May help with shaderpack glitches. Disable if not needed, can cause crashes.</string>
     <string name="app_short_name" translatable="false">ZentrixPad</string>
+    <string name="auth_select_title">Choose an account type</string>
+    <string name="auth_select_subtitle">Use a Microsoft account, or create a separate local profile.</string>
+    <string name="auth_microsoft_account">Microsoft Account</string>
+    <string name="auth_microsoft_description">Sign in with your Microsoft account.</string>
+    <string name="auth_local_account">Local Account</string>
+    <string name="auth_local_description">Create an offline profile. No Microsoft sign-in required.</string>
     <string name="demo_versions_supported">Only Vanilla 1.3.1 and above are supported on demo accounts</string>
     <string name="demo_unsupported">Demo Profile not supported</string>
     <string name="change_account">Please change accounts to use this function</string>
