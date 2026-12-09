@@ -28,6 +28,7 @@ public class MinecraftProfile {
 	public static MinecraftProfile createTemplate(){
 		MinecraftProfile TEMPLATE = new MinecraftProfile();
 		TEMPLATE.name = "";
+		TEMPLATE.icon = "default";
 		TEMPLATE.lastVersionId = LATEST_RELEASE;
 		return TEMPLATE;
 	}
@@ -35,6 +36,7 @@ public class MinecraftProfile {
 	public static MinecraftProfile getDefaultProfile(){
 		MinecraftProfile defaultProfile = new MinecraftProfile();
 		defaultProfile.name = "Default";
+		defaultProfile.icon = "default";
 		defaultProfile.lastVersionId = "1.7.10";
 		return defaultProfile;
 	}

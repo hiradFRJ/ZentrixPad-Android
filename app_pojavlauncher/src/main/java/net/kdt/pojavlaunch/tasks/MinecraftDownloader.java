@@ -74,41 +74,62 @@ public class MinecraftDownloader {
                       @NonNull String realVersion,
                       @NonNull AsyncMinecraftDownloader.DoneListener listener) {
         if(activity != null){
+            // Keep the connection state for download-integrity optimizations only.
+            // It must not determine whether an account may download a Minecraft version.
             isOnline = Tools.isOnline(activity);
             Tools.switchDemo(Tools.isDemoProfile(activity));
-
         } else {
+            isOnline = false;
             Tools.switchDemo(true);
         }
 
         sExecutorService.execute(() -> {
             try {
-                if(!isOnline) {
-                    String versionMessage = realVersion; // Use provided version unless we find its a modded instance
+                // A listed version can be downloaded with either Microsoft or Local Account.
+                // Recover the manifest entry if the caller did not pass it explicitly.
+                JMinecraftVersionList.Version versionInfo = version != null
+                        ? version
+                        : AsyncMinecraftDownloader.getListedVersion(realVersion);
 
-                    // See if provided version is a modded version and if that version depends on another jar, check for presence of both jar's .json.
-                    try {
-                        // This reads the .json associated with the provided version. If it fails, we can assume it's not installed.
-                        File providedJsonFile = new File(Tools.DIR_HOME_VERSION + "/" + realVersion + "/" + realVersion + ".json");
-                        JMinecraftVersionList.Version providedJson = Tools.GLOBAL_GSON.fromJson(Tools.read(providedJsonFile.getAbsolutePath()), JMinecraftVersionList.Version.class);
-
-                        // This checks if running modded version that depends on other jars, so we use that for the error message.
-                        File vanillaJsonFile = new File(Tools.DIR_HOME_VERSION + "/" + providedJson.inheritsFrom + "/" + providedJson.inheritsFrom + ".json");
-                        versionMessage = providedJson.inheritsFrom != null ? providedJson.inheritsFrom : versionMessage;
-
-                        // Ensure they're both not some 0 byte corrupted json
-                        if (providedJsonFile.length() == 0 || vanillaJsonFile.exists() && vanillaJsonFile.length() == 0){
-                            throw new RuntimeException("Minecraft "+versionMessage+ " is needed by " +realVersion); }
-
-                        listener.onDownloadDone();
-                    } catch (Exception e) {
-                        Tools.showErrorRemote(versionMessage + " is not currently installed. Connect to the internet to download it, or select a version that is already installed.", e);
+                if (versionInfo != null) {
+                    downloadGame(activity, versionInfo, realVersion);
+                    listener.onDownloadDone();
+                } else {
+                    // Unknown/custom versions can only be used offline when their metadata
+                    // is already installed. Check first so a missing file does not create an
+                    // ENOENT stack trace from Tools.read().
+                    File providedJsonFile = createGameJsonPath(realVersion);
+                    if (!providedJsonFile.isFile() || !providedJsonFile.canRead()
+                            || providedJsonFile.length() == 0) {
+                        throw new FileNotFoundException(
+                                "Version metadata for " + realVersion
+                                + " is not installed and is not present in the cached version list. "
+                                + "Refresh the version list while connected to the internet, then retry."
+                        );
                     }
-                }else {
-                downloadGame(activity, version, realVersion);
-                listener.onDownloadDone();
+
+                    JMinecraftVersionList.Version providedJson = Tools.GLOBAL_GSON.fromJson(
+                            Tools.read(providedJsonFile.getAbsolutePath()),
+                            JMinecraftVersionList.Version.class
+                    );
+                    if (providedJson == null) {
+                        throw new IOException("Invalid version metadata for " + realVersion);
+                    }
+
+                    if (Tools.isValidString(providedJson.inheritsFrom)) {
+                        File vanillaJsonFile = createGameJsonPath(providedJson.inheritsFrom);
+                        if (!vanillaJsonFile.isFile() || !vanillaJsonFile.canRead()
+                                || vanillaJsonFile.length() == 0) {
+                            throw new FileNotFoundException(
+                                    "Minecraft " + providedJson.inheritsFrom
+                                    + " is required by " + realVersion + " but is not installed."
+                            );
+                        }
+                    }
+
+                    listener.onDownloadDone();
                 }
-            }catch (Exception e) {
+            } catch (Exception e) {
                 listener.onDownloadFailed(e);
             }
             ProgressLayout.clearProgress(ProgressLayout.DOWNLOAD_MINECRAFT);
