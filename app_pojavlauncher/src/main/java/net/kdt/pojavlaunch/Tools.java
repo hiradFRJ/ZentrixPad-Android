@@ -125,7 +125,8 @@ public final class Tools {
     public static String MULTIRT_HOME;
     public static String LOCAL_RENDERER = null;
     public static int DEVICE_ARCHITECTURE;
-    public static final String LAUNCHERPROFILES_RTPREFIX = "amethyst://";
+    public static final String LAUNCHERPROFILES_RTPREFIX = "zentrixpad://";
+    private static final String LEGACY_LAUNCHERPROFILES_RTPREFIX = "amethyst://";
 
     // New since 3.3.1
     public static String DIR_ACCOUNT_NEW;
@@ -155,12 +156,24 @@ public final class Tools {
     public static String[] sAsmVersion = null;
 
 
-    private static File getPojavStorageRoot(Context ctx) {
-        if(SDK_INT >= 29) {
+    private static File getZentrixPadStorageRoot(Context ctx) {
+        if (SDK_INT >= 29) {
             return ctx.getExternalFilesDir(null);
-        }else{
-            return new File(Environment.getExternalStorageDirectory(),"games/Amethyst");
         }
+
+        File gamesDirectory = new File(Environment.getExternalStorageDirectory(), "games");
+        File currentRoot = new File(gamesDirectory, "ZentrixPad");
+        File legacyRoot = new File(gamesDirectory, "Amethyst");
+
+        // Preserve existing game data when upgrading older installations.
+        if (!currentRoot.exists() && legacyRoot.exists()) {
+            if (legacyRoot.renameTo(currentRoot)) {
+                return currentRoot;
+            }
+            // Keep using the old directory if Android prevents the migration.
+            return legacyRoot;
+        }
+        return currentRoot;
     }
 
     /**
@@ -169,7 +182,7 @@ public final class Tools {
      * @return true if storage is fine, false if storage is not accessible
      */
     public static boolean checkStorageRoot(Context context) {
-        File externalFilesDir = DIR_GAME_HOME  == null ? Tools.getPojavStorageRoot(context) : new File(DIR_GAME_HOME);
+        File externalFilesDir = DIR_GAME_HOME  == null ? Tools.getZentrixPadStorageRoot(context) : new File(DIR_GAME_HOME);
         //externalFilesDir == null when the storage is not mounted if it was obtained with the context call
         return externalFilesDir != null && Environment.getExternalStorageState(externalFilesDir).equals(Environment.MEDIA_MOUNTED);
     }
@@ -211,7 +224,7 @@ public final class Tools {
      */
     public static void initStorageConstants(Context ctx){
         initEarlyConstants(ctx);
-        DIR_GAME_HOME = getPojavStorageRoot(ctx).getAbsolutePath();
+        DIR_GAME_HOME = getZentrixPadStorageRoot(ctx).getAbsolutePath();
         DIR_GAME_NEW = DIR_GAME_HOME + "/.minecraft";
         DIR_HOME_VERSION = DIR_GAME_NEW + "/versions";
         DIR_HOME_LIBRARY = DIR_GAME_NEW + "/libraries";
@@ -653,12 +666,13 @@ public final class Tools {
         }
     }
 
-    public static File getGameDirPath(@NonNull MinecraftProfile minecraftProfile){
-        if(minecraftProfile.gameDir != null){
-            if(minecraftProfile.gameDir.startsWith(Tools.LAUNCHERPROFILES_RTPREFIX))
-                return new File(minecraftProfile.gameDir.replace(Tools.LAUNCHERPROFILES_RTPREFIX,Tools.DIR_GAME_HOME+"/"));
-            else
-                return new File(Tools.DIR_GAME_HOME,minecraftProfile.gameDir);
+    public static File getGameDirPath(@NonNull MinecraftProfile minecraftProfile) {
+        if (minecraftProfile.gameDir != null) {
+            String launcherRelativePath = getLauncherProfilePath(minecraftProfile.gameDir);
+            if (launcherRelativePath != null) {
+                return new File(Tools.DIR_GAME_HOME, launcherRelativePath);
+            }
+            return new File(Tools.DIR_GAME_HOME, minecraftProfile.gameDir);
         }
         return new File(Tools.DIR_GAME_NEW);
     }
@@ -1614,10 +1628,23 @@ public final class Tools {
         return string != null && !string.isEmpty();
     }
 
+    /**
+     * Reads both the current ZentrixPad path prefix and the legacy prefix used by older builds.
+     * New launcher profile values are always written with LAUNCHERPROFILES_RTPREFIX.
+     */
+    private static String getLauncherProfilePath(String value) {
+        if (value == null) return null;
+        if (value.startsWith(LAUNCHERPROFILES_RTPREFIX)) {
+            return value.substring(LAUNCHERPROFILES_RTPREFIX.length());
+        }
+        if (value.startsWith(LEGACY_LAUNCHERPROFILES_RTPREFIX)) {
+            return value.substring(LEGACY_LAUNCHERPROFILES_RTPREFIX.length());
+        }
+        return null;
+    }
+
     public static String getRuntimeName(String prefixedName) {
-        if(prefixedName == null) return prefixedName;
-        if(!prefixedName.startsWith(Tools.LAUNCHERPROFILES_RTPREFIX)) return null;
-        return prefixedName.substring(Tools.LAUNCHERPROFILES_RTPREFIX.length());
+        return getLauncherProfilePath(prefixedName);
     }
 
     public static String getSelectedRuntime(MinecraftProfile minecraftProfile) {
