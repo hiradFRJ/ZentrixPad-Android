@@ -8,7 +8,7 @@ permissions:
   contents: read
 jobs:
   build:
-    name: Build installable Android APK
+    name: Build signed Android Release APK
     runs-on: ubuntu-22.04
     timeout-minutes: 90
     env:
@@ -42,17 +42,17 @@ jobs:
           chmod +x scripts/languagelist_updater.sh
           ./scripts/languagelist_updater.sh
       - name: Build ZentrixPad APK
-        run: gradle :app_pojavlauncher:assembleDebug
+        run: gradle :app_pojavlauncher:assembleRelease
       - name: Prepare APK and checksum
         run: |
           mkdir -p out
-          cp app_pojavlauncher/build/outputs/apk/debug/app_pojavlauncher-debug.apk out/ZentrixPad-Android.apk
+          cp app_pojavlauncher/build/outputs/apk/release/app_pojavlauncher-release.apk out/ZentrixPad-Android-Release.apk
           sha256sum out/ZentrixPad-Android.apk > out/ZentrixPad-Android.apk.sha256
           ls -lh out/
-      - name: Upload installable APK
+      - name: Upload signed Release APK
         uses: actions/upload-artifact@v4
         with:
-          name: ZentrixPad-Android-APK
+          name: ZentrixPad-Android-Release-APK
           path: out/*
           if-no-files-found: error
           retention-days: 30
